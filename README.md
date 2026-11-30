@@ -24,7 +24,7 @@ A native desktop HPGL viewer and simulated vinyl cutter: a **Qt 6 Widgets (C++23
 - Rust (stable) with `cargo`, `rustfmt` and `clippy`
 - CMake 3.29 or newer, and Ninja on Linux
 - Qt 6 with the Widgets and Test modules (`qt6-base-dev` on Debian and Ubuntu)
-- A C++23 compiler: MSVC 2022, Apple Clang from a recent Xcode, or GCC 13 / Clang 16 or newer
+- A C++23 compiler: MSVC 2022 or newer, Apple Clang from a recent Xcode, or GCC 13 / Clang 16 or newer
 - Python 3 (optional, only to regenerate `samples/big.plt`)
 - Git and network access: CMake fetches Corrosion on the first configure
 
@@ -46,12 +46,12 @@ build/bin/plotview samples/two-shapes.plt
 On macOS point CMake at Qt if it is not found, for example
 `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`; the generator can be left at the default.
 
-### Windows (Visual Studio 2022, from a developer prompt)
+### Windows (Visual Studio, from a developer prompt)
 
 ```bat
 cargo test --manifest-path core/Cargo.toml
 
-cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.8.2\msvc2022_64
+cmake -B build -A x64 -DCMAKE_PREFIX_PATH=C:\Qt\6.10.2\msvc2022_64
 cmake --build build --config Release
 set QT_QPA_PLATFORM=offscreen
 ctest --test-dir build -C Release --output-on-failure
