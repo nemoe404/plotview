@@ -1,4 +1,4 @@
-add_library(plotview_app_core STATIC core_version.cpp)
+add_library(plotview_app_core STATIC core_version.cpp core_bridge.cpp viewport_transform.cpp)
 target_include_directories(plotview_app_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(plotview_app_core PRIVATE plotview_core_ffi)
 pv_apply_build_policy(plotview_app_core)

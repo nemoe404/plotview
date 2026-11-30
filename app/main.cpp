@@ -1,6 +1,8 @@
 #include "core_version.hpp"
+#include "main_window.hpp"
 
 #include <QApplication>
+#include <QString>
 
 #include <algorithm>
 #include <cstddef>
@@ -14,14 +16,24 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
 
     const std::span<char*> args(argv, static_cast<std::size_t>(argc));
-    const bool self_check = std::ranges::any_of(
-        args, [](const char* arg) { return std::string_view(arg) == "--self-check"; });
+    const auto has_flag = [&args](std::string_view flag) {
+        return std::ranges::any_of(
+            args, [flag](const char* arg) { return std::string_view(arg) == flag; });
+    };
 
-    if (!self_check) {
-        std::cerr << "usage: plotview --self-check\n";
-        return 2;
+    if (has_flag("--self-check")) {
+        const auto version = plotview::core_version();
+        return version.has_value() && *version == std::uint32_t{1} ? 0 : 1;
+    }
+    if (has_flag("--help")) {
+        std::cerr << "usage: plotview [file.plt]\n";
+        return 0;
     }
 
-    const auto version = plotview::core_version();
-    return version.has_value() && *version == std::uint32_t{1} ? 0 : 1;
+    plotview::ui::MainWindow window;
+    if (args.size() > 1) {
+        window.openFile(QString::fromLocal8Bit(args[1]));
+    }
+    window.show();
+    return QApplication::exec();
 }

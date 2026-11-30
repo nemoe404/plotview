@@ -7,7 +7,7 @@
 
 namespace plotview {
 
-// Version reported by the Rust core, or CoreError::Unavailable when the call fails.
-[[nodiscard]] std::expected<std::uint32_t, CoreError> core_version() noexcept;
+// Version reported by the Rust core, or CoreErrorCode::Unavailable when the call fails.
+[[nodiscard]] std::expected<std::uint32_t, CoreErrorInfo> core_version();
 
 } // namespace plotview

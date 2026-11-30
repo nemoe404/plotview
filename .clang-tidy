@@ -1,4 +1,5 @@
-# Root clang-tidy policy; applies to app, core/include and tests. Comments live here, above the key:
+# Root clang-tidy policy; applies to app and tests. core/include/plotview_core.h is a C header and
+# stays outside the filter. Comments live here, above the key:
 # a '#' line inside a YAML block scalar is part of the string, not a comment.
 #
 # Disabled checks and why:
@@ -9,6 +10,7 @@
 #   readability-magic-numbers                     constants in maths code and test tables
 #   cppcoreguidelines-avoid-magic-numbers         alias of readability-magic-numbers
 #   portability-avoid-pragma-once                 every project header uses #pragma once
+#   modernize-use-designated-initializers         small value types (Vec2, RectF) are written positionally
 #
 # bugprone-narrowing-conversions stays enabled (cppcoreguidelines-narrowing-conversions is its alias).
 ---
@@ -30,7 +32,8 @@ Checks: >
   -bugprone-easily-swappable-parameters,
   -readability-magic-numbers,
   -cppcoreguidelines-avoid-magic-numbers,
-  -portability-avoid-pragma-once
+  -portability-avoid-pragma-once,
+  -modernize-use-designated-initializers
 WarningsAsErrors: '*'
-HeaderFilterRegex: '.*/(app|core/include|tests)/.*'
+HeaderFilterRegex: '.*/(app|tests)/.*'
 ...
