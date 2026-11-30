@@ -10,7 +10,7 @@
 #include <string_view>
 
 int main(int argc, char** argv) {
-    // NOLINTNEXTLINE(misc-const-correctness): QApplication must stay non-const for Qt's static state.
+    // NOLINTNEXTLINE(misc-const-correctness): Qt needs the application object to be mutable.
     QApplication app(argc, argv);
 
     const std::span<char*> args(argv, static_cast<std::size_t>(argc));

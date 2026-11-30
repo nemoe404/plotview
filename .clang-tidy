@@ -1,0 +1,36 @@
+# Root clang-tidy policy; applies to app, core/include and tests. Comments live here, above the key:
+# a '#' line inside a YAML block scalar is part of the string, not a comment.
+#
+# Disabled checks and why:
+#   modernize-use-trailing-return-type            style only
+#   readability-identifier-length                 short names such as i, x, y in maths code
+#   misc-include-cleaner                          clangd's include-cleaner is the only include authority
+#   bugprone-easily-swappable-parameters          fires on signatures whose parameter types already differ
+#   readability-magic-numbers                     constants in maths code and test tables
+#   cppcoreguidelines-avoid-magic-numbers         alias of readability-magic-numbers
+#   portability-avoid-pragma-once                 every project header uses #pragma once
+#
+# bugprone-narrowing-conversions stays enabled (cppcoreguidelines-narrowing-conversions is its alias).
+---
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -misc-include-cleaner,
+  -bugprone-easily-swappable-parameters,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -portability-avoid-pragma-once
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(app|core/include|tests)/.*'
+...
