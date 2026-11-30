@@ -1,0 +1,13 @@
+#include <QObject>
+#include <QtTest>
+
+class SeedSkip : public QObject {
+    Q_OBJECT
+
+private slots:
+    void skipsOnPurpose() { QSKIP("seeded skip"); }
+};
+
+QTEST_APPLESS_MAIN(SeedSkip)
+
+#include "zz_seed_skip_test.moc"

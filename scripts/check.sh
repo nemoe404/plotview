@@ -43,7 +43,10 @@ stage toolchain cmake -DPV_ROOT="$root" -P "$root/scripts/toolchain-gate.cmake"
 
 stage portability cmake -DPV_ROOT="$root" -P "$root/scripts/cmake-portability-gate.cmake"
 
-# Structural text gates run here, between the build-file checks and the Rust checks.
+# Structural text gates: nothing needs a configured build, so they run before the Rust checks.
+stage isolation cmake -DPV_ROOT="$root" -P "$root/scripts/core-isolation-gate.cmake"
+
+stage threads cmake -DPV_ROOT="$root" -P "$root/scripts/threads-gate.cmake"
 
 stage clippy cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
 

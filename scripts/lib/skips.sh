@@ -18,9 +18,12 @@ pv_count_skips() {
 }
 
 # Returns 0 when one line of the log holds both the marker text and the given test name, 1 when none
-# does, 2 when the log cannot be read.
+# does, 2 when the log cannot be read. awk reads the file itself, so no pipe feeds a quiet grep.
 pv_has_skip_marker() {
-    local log=$1 name=$2 status=0
-    grep -F -- '***Skipped' "$log" | grep -F -q -- "$name" || status=$?
-    return "$status"
+    local log=$1 name=$2
+    if [[ ! -r $log ]]; then
+        echo "a skip is never a pass: log unreadable: $log" >&2
+        return 2
+    fi
+    awk -v name="$name" 'index($0, "***Skipped") && index($0, name) { found = 1 } END { exit found ? 0 : 1 }' "$log"
 }
