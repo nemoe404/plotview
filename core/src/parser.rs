@@ -264,10 +264,12 @@ fn parse_coordinates(
         ));
     }
     Ok(numbers
-        .chunks_exact(2)
-        .map(|pair| PointUnits {
-            x: i64::from(pair[0]),
-            y: i64::from(pair[1]),
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&[x, y]| PointUnits {
+            x: i64::from(x),
+            y: i64::from(y),
         })
         .collect())
 }
