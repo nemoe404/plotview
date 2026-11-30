@@ -66,3 +66,9 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# etc
+core/target/
+.vscode/
+.DS_Store
+*.out.plt
