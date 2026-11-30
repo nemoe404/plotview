@@ -30,6 +30,30 @@ else()
   target_compile_options(plotview_warnings INTERFACE -Wall -Wextra -Wpedantic)
 endif()
 
+# Apple's libc++ may ship std::jthread only behind an experimental switch; use it when needed.
+if(APPLE)
+  include(CheckCXXSourceCompiles)
+  set(pv_jthread_source "
+    #include <stop_token>
+    #include <thread>
+    int main() {
+      std::jthread worker([](std::stop_token) {});
+      worker.request_stop();
+      return 0;
+    }")
+  check_cxx_source_compiles("${pv_jthread_source}" PV_HAS_JTHREAD)
+  if(NOT PV_HAS_JTHREAD)
+    set(CMAKE_REQUIRED_FLAGS -fexperimental-library)
+    check_cxx_source_compiles("${pv_jthread_source}" PV_HAS_JTHREAD_EXPERIMENTAL)
+    unset(CMAKE_REQUIRED_FLAGS)
+    if(NOT PV_HAS_JTHREAD_EXPERIMENTAL)
+      message(FATAL_ERROR "This C++ library has no std::jthread, even with -fexperimental-library")
+    endif()
+    target_compile_options(plotview_warnings INTERFACE -fexperimental-library)
+    target_link_options(plotview_warnings INTERFACE -fexperimental-library)
+  endif()
+endif()
+
 include(cmake/SanitizerFlags.cmake)
 
 # One place that gives an owned target the warning and sanitizer settings.

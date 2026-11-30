@@ -80,8 +80,10 @@ void PlotCanvas::setJob(const PlotJob& job) {
     std::ranges::for_each(paths, [this](const PolylineSpan& path) {
         // Consecutive chunks share one point so the polyline stays connected.
         const std::size_t segments = path.points.empty() ? 0 : path.points.size() - 1;
-        const auto starts =
-            std::views::iota(std::size_t{0}, segments) | std::views::stride(kChunkPoints - 1);
+        constexpr std::size_t kStep = kChunkPoints - 1;
+        const std::size_t chunk_count = (segments + kStep - 1) / kStep;
+        const auto starts = std::views::iota(std::size_t{0}, chunk_count) |
+                            std::views::transform([](std::size_t index) { return index * kStep; });
         std::ranges::for_each(starts, [&](std::size_t start) {
             const auto count = std::min(kChunkPoints, path.points.size() - start);
             Chunk chunk;

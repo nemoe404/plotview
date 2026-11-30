@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <ranges>
 #include <vector>
 
@@ -105,7 +107,10 @@ std::vector<Tick> ViewportTransform::ticks(double world_min, double world_max,
                     .is_zero = index == 0};
     };
     auto view = std::views::iota(first, first + count) | std::views::transform(to_tick);
-    return std::ranges::to<std::vector<Tick>>(view);
+    std::vector<Tick> result;
+    result.reserve(static_cast<std::size_t>(count));
+    std::ranges::copy(view, std::back_inserter(result));
+    return result;
 }
 
 std::vector<Tick> ViewportTransform::x_ticks(const RectF& plot_rect) const {

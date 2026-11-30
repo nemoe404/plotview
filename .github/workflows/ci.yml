@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            configure_args: -G Ninja -DCMAKE_BUILD_TYPE=Release
+          - name: macOS
+            os: macos-latest
+            configure_args: -DCMAKE_BUILD_TYPE=Release
+          - name: Windows (MSVC)
+            os: windows-latest
+            configure_args: -G "Visual Studio 17 2022" -A x64
+    env:
+      QT_QPA_PLATFORM: offscreen
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Rust format
+        run: cargo fmt --manifest-path core/Cargo.toml --check
+
+      - name: Rust lints
+        run: cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+
+      - name: Rust tests
+        run: cargo test --manifest-path core/Cargo.toml
+
+      - name: Install Qt 6 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev libgl1-mesa-dev libvulkan-dev ninja-build
+
+      - name: Install Qt 6 (macOS and Windows)
+        if: runner.os != 'Linux'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.2"
+          arch: ${{ runner.os == 'Windows' && 'win64_msvc2022_64' || '' }}
+
+      - name: Configure
+        run: cmake -B build ${{ matrix.configure_args }}
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
